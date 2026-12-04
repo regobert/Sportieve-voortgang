@@ -578,10 +578,13 @@
     return saveCfg().then(() => json({ ok: true, [key]: goals }));
   };
   R["GET /api/data"] = () => {
+    // Indoorritten (trainer en VirtualRide) tellen mee voor ritten en kilometers, niet voor gemeenten
     const types = new Set([...sportTypes(), ...Object.keys(FOOT)]);
-    const acts = sorted().filter((a) => !a.trainer && types.has(a.sport_type)).map((a) => ({
-      id: a.id, name: a.name, type: a.sport_type, date: (a.start_local || "").slice(0, 10),
-      km: Math.round((a.distance || 0) / 100) / 10, bike: a.gear || "", ng: a.no_gps ? 1 : 0, g: a.g || [],
+    const bikeIndoor = (a) => !FOOT[a.sport_type] && (a.trainer || a.sport_type === "VirtualRide");
+    const acts = sorted().filter((a) => (bikeIndoor(a) || (!a.trainer && types.has(a.sport_type)))).map((a) => ({
+      id: a.id, name: a.name, type: bikeIndoor(a) ? "VirtualRide" : a.sport_type, date: (a.start_local || "").slice(0, 10),
+      km: Math.round((a.distance || 0) / 100) / 10, bike: a.gear || "", ng: a.no_gps ? 1 : 0, g: bikeIndoor(a) ? [] : (a.g || []),
+      indoor: bikeIndoor(a) ? 1 : 0,
       wx: a.wx && !a.wx.none ? a.wx : null,
     }));
     return json({ activities: acts });

@@ -555,7 +555,7 @@
 
   // ------------------------------------------------------------- ritten
   const TYPE_SHORT = { Ride: "Weg", GravelRide: "Gravel", MountainBikeRide: "MTB", EBikeRide: "E-bike",
-    EMountainBikeRide: "E-MTB", Velomobile: "Velomobiel", Handcycle: "Handbike",
+    EMountainBikeRide: "E-MTB", Velomobile: "Velomobiel", Handcycle: "Handbike", VirtualRide: "Indoor",
     Walk: "Wandelen", Hike: "Hike", Run: "Hardlopen", TrailRun: "Trail" };
 
   function rideRows() {
@@ -592,7 +592,7 @@
         <span class="rn" title="${esc(a.name)}">${esc(a.name || (FOOT_SET.has(a.type) ? "Wandeling" : "Rit"))}</span>
         <span class="rk">${nf.format(a.km)} km</span>
         <span class="rm"><span class="tbadge${FOOT_SET.has(a.type) ? " walk" : ""}">${esc(TYPE_SHORT[a.type] || a.type)}</span>${fmtDate(a.date)}${a.bike ? " · " + esc(a.bike) : ""}${a.wx && window.FGWx ? window.FGWx.chip(a.wx) : ""}</span>
-        <span class="rg">${n ? `${n} gem.` : "buiten NL"}${f ? ` · <b>${f} nieuw</b>` : ""}</span>
+        <span class="rg">${n ? `${n} gem.` : a.indoor ? "indoor" : a.ng ? "zonder gps" : "buiten NL"}${f ? ` · <b>${f} nieuw</b>` : ""}</span>
       </div>`;
     }).join("") + (list.length > shown.length ? `<button class="btn small more" id="rides-more">Toon meer (${nf.format(list.length - shown.length)})</button>` : "")
       || `<div class="empty">${W().none}</div>`;
@@ -1002,7 +1002,8 @@
     if (S.typesKey === key) return;
     S.typesKey = key;
     S.types = new Set(types);
-    S.typeNames = Object.fromEntries(status.all_types);
+    S.types.add("VirtualRide"); // indoorritten tellen mee voor ritten en kilometers (zonder gemeenten)
+    S.typeNames = { ...Object.fromEntries(status.all_types), VirtualRide: "Indoor" };
     for (const t of [...S.typeSel]) if (!S.types.has(t)) S.typeSel.delete(t);
     renderTypeChips();
   }
